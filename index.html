@@ -1,0 +1,19 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Weather News Dashboard</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui;color:#fff;background:radial-gradient(circle at 20% 10%,#274bff,transparent 35%),radial-gradient(circle at 85% 20%,#00d4ff,transparent 30%),#050816;min-height:100vh;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(2px);opacity:.55;animation:float 9s ease-in-out infinite}.orb.a{width:280px;height:280px;background:linear-gradient(135deg,#7dd7ff,#ff7ad9);left:-70px;top:90px}.orb.b{width:200px;height:200px;background:linear-gradient(135deg,#ffe29f,#ff719a);right:-40px;top:260px;animation-delay:-3s}
+@keyframes float{50%{transform:translateY(-28px) rotate(8deg)}}
+main{position:relative;max-width:1180px;margin:auto;padding:42px 22px}h1{font-size:clamp(38px,7vw,76px);line-height:.95;margin:0 0 12px}.sub{opacity:.78;max-width:620px}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.20),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.38);border-radius:30px;backdrop-filter:blur(22px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -18px 35px rgba(255,255,255,.08),0 24px 70px rgba(0,0,0,.35)}
+.search{display:flex;gap:12px;padding:12px;margin:28px 0}.search input{flex:1;background:transparent;border:0;color:#fff;font-size:18px;outline:0;padding:12px}.search button{border:0;border-radius:20px;padding:14px 22px;font-weight:700;background:#fff;color:#111;cursor:pointer}
+.grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px}.card{padding:26px;transform-style:preserve-3d;transition:transform .35s}.card:hover{transform:perspective(900px) rotateX(2deg) rotateY(-3deg) translateY(-4px)}
+.temp{font-size:92px;font-weight:800}.news a{color:#fff;text-decoration:none;display:block;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.16)}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.temp{font-size:68px}}
+</style></head><body><div class="orb a"></div><div class="orb b"></div><main><h1>Meteo e notizie,<br>in vetro liquido.</h1><p class="sub">Dashboard moderna con Open-Meteo, animazioni fluide, card 3D e liquid glass stile Apple.</p>
+<form class="glass search" id="form"><input id="city" value="Roma" aria-label="Città"><button>Cerca</button></form>
+<section class="grid"><article class="glass card"><div id="place">Roma</div><div class="temp" id="temp">--°</div><p id="desc">Caricamento meteo…</p><p id="meta"></p></article>
+<article class="glass card news"><h2>Notizie</h2><div id="news">Caricamento…</div></article></section></main>
+<script>
+async function weather(city){const g=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=it`).then(r=>r.json());const p=g.results?.[0];if(!p)throw Error('Città non trovata');const w=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&timezone=auto`).then(r=>r.json());place.textContent=`${p.name}, ${p.country}`;temp.textContent=Math.round(w.current.temperature_2m)+'°';desc.textContent='Condizioni aggiornate in tempo reale';meta.textContent=`Umidità ${w.current.relative_humidity_2m}% · Vento ${w.current.wind_speed_10m} km/h`}
+async function news(){try{const x=await fetch('https://api.rss2json.com/v1/api.json?rss_url=https://www.ansa.it/sito/ansait_rss.xml').then(r=>r.json());document.querySelector('#news').innerHTML=x.items.slice(0,5).map(i=>`<a href="${i.link}" target="_blank" rel="noreferrer">${i.title}</a>`).join('')}catch{document.querySelector('#news').textContent='Notizie non disponibili ora'}}
+form.onsubmit=e=>{e.preventDefault();weather(city.value).catch(err=>desc.textContent=err.message)};weather('Roma');news();
+</script></body></html>
